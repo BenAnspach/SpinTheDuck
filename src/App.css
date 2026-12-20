@@ -173,6 +173,73 @@
     border: 5px solid transparent;
   }
 
+  .chat {
+    width: min(100% - 40px, 600px);
+    margin: 0 auto;
+    padding: 32px 0;
+    text-align: left;
+  }
+
+  .chat > p {
+    margin: 12px 0;
+  }
+
+  .chat-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0;
+  }
+
+  .chat-controls input {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px;
+  }
+
+  .chat-controls button {
+    padding: 8px 12px;
+  }
+
+  .chat-messages {
+    min-height: 160px;
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    padding: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .chat-error {
+    color: #d33;
+  }
+
+  .game {
+    margin: 24px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .game p {
+    margin: 8px 0;
+  }
+
+  .game-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .game button {
+    padding: 8px 12px;
+  }
+
+  .game-cards button[aria-pressed="true"] {
+    outline: 2px solid var(--accent);
+  }
+
   &::before {
     left: 0;
     border-left-color: var(--border);

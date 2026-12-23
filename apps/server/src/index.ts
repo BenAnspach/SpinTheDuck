@@ -1,20 +1,15 @@
-import { createServer } from "http";
-import { Server } from "socket.io";
-import { registerSocketHandlers } from "./networking/socket";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { createGameServer } from "./server";
 
-const httpServer = createServer();
-
-const io = new Server(httpServer, {
-    cors: {
-        origin: process.env.CLIENT_URL || "http://localhost:5173",
-        methods: ["GET", "POST"]
-    }
-});
-
-registerSocketHandlers(io);
+const distPath = fileURLToPath(new URL("../../../dist", import.meta.url));
+if (process.env.NODE_ENV === "production" && !existsSync(distPath)) {
+    throw new Error("The client build is missing. Run npm run build before starting the server.");
+}
+const { httpServer } = createGameServer(distPath, process.env.CLIENT_URL || "http://localhost:5173");
 
 const PORT = process.env.PORT || 3001;
 
-httpServer.listen(PORT, () => {
+httpServer.listen(Number(PORT), "0.0.0.0", () => {
     console.log(`Game server running on port ${PORT}`);
 });

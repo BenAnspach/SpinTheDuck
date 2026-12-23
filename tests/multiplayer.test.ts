@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { Server } from "socket.io";
 import { io } from "socket.io-client";
 import type { Socket } from "socket.io-client";
 import type { ClientToServerEvents, GameView, ServerToClientEvents } from "@spintheduck/shared";
-import { registerSocketHandlers } from "../apps/server/src/networking/socket";
+import { createGameServer } from "../apps/server/src/server";
 
 type TestSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -35,9 +36,9 @@ function connect(url: string): Promise<TestSocket> {
 }
 
 test("two players submit private cards and resolve in join order", { timeout: 15000 }, async t => {
-    const http = createServer();
-    const server = new Server<ClientToServerEvents, ServerToClientEvents>(http);
-    registerSocketHandlers(server);
+    const dist = await mkdtemp(join(tmpdir(), "spintheduck-test-"));
+    await writeFile(join(dist, "index.html"), "<h1>Spin the Duck</h1>");
+    const { httpServer: http, io: server } = createGameServer(dist, "http://localhost:5173");
     await new Promise<void>(resolve => http.listen(0, "127.0.0.1", resolve));
     const address = http.address();
     assert.ok(address && typeof address !== "string");
@@ -46,7 +47,13 @@ test("two players submit private cards and resolve in join order", { timeout: 15
     t.after(async () => {
         for (const socket of sockets) socket.disconnect();
         await new Promise<void>(resolve => server.close(() => resolve()));
+        await unlink(join(dist, "index.html"));
+        await rmdir(dist);
     });
+
+    const page = await fetch(url);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /Spin the Duck/);
 
     const first = await connect(url);
     sockets.push(first);

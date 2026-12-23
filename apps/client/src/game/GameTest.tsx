@@ -1,12 +1,13 @@
 import { useState } from "react";
 import type { GameView } from "@spintheduck/shared";
-import { socket } from "../multiplayer/socket";
+import type { GameSocket } from "../multiplayer/socket";
 
 interface GameTestProps {
     game: GameView;
+    socket: GameSocket;
 }
 
-export default function GameTest({ game }: GameTestProps) {
+export default function GameTest({ game, socket }: GameTestProps) {
     const [selectedCard, setSelectedCard] = useState("");
     const [pending, setPending] = useState(false);
     const [confirmed, setConfirmed] = useState(false);

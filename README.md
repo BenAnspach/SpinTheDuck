@@ -29,9 +29,34 @@ not implemented yet. Each player receives only their own hand; submitted cards
 are shown to both players after resolution.
 
 You can also send chat messages in the room. Refresh a tab to switch rooms.
-The default server address is `http://localhost:3001`. If you change the server
-port or client origin, set `PORT` and `CLIENT_URL` for the server and
-`VITE_SERVER_URL` for Vite as needed.
+In development, the server address defaults to `http://localhost:3001` and can
+be changed on the page. If you change the server port or client origin, set
+`PORT` and `CLIENT_URL` for the server and `VITE_SERVER_URL` for Vite as needed.
+
+## Deploying to Render
+
+The website and game server run together in one Render web service. Players
+connect automatically; they do not need to enter a server address.
+
+1. Commit and push this project to a Git repository hosted on GitHub (or another
+   Git provider supported by Render).
+2. In [Render](https://dashboard.render.com/), choose **New > Web Service** and
+   connect the repository and branch.
+3. Use these settings:
+   - **Language:** Node
+   - **Root Directory:** leave blank if this `package.json` is at the repository root
+   - **Build Command:** `npm ci --include=dev && npm run build`
+   - **Start Command:** `npm start`
+   - **Environment variable:** `NODE_ENV` = `production`
+   - **Instance type:** Free for testing
+4. Deploy and share the resulting `https://...onrender.com` URL. Open it in two
+   tabs or on two devices and join the same room.
+
+Do not set `VITE_SERVER_URL` for this combined deployment: the client connects
+to the same origin that serves the website. Use one server instance; rooms are
+stored in its memory and disappear on restart or deployment. Free instances
+sleep when idle and may take about a minute to wake. There is no authentication,
+so this prototype is for testing with trusted players.
 
 ## React + TypeScript + Vite
 
